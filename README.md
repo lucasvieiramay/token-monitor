@@ -1,72 +1,95 @@
 # Token Monitor
 
-App de barra superior do macOS que mostra quanto você já usou dos limites do
-Claude (janela de 5h e semana), para quantas contas do Claude Code você quiser.
+A tiny macOS menu bar app that shows how much of your Claude usage limits
+you have used (the 5-hour window and the weekly limit), for as many Claude
+Code accounts as you want.
 
-- Na barra: um anel de progresso + `%` da métrica escolhida (**5h** ou
-  **Semana**) da conta escolhida. Fica laranja a partir de 80% e vermelho a
-  partir de 95%.
-- Clicando: um cartão por conta com 5h, semana e limites semanais por modelo,
-  cada um com quando reseta.
+- **Menu bar:** a progress ring + `%` for the metric you pick (**5h** or
+  **Week**) of the account you pick. It turns orange at 80% and red at 95%.
+- **Click it:** one card per account with the 5-hour window, the week and the
+  per-model weekly limits, each with when it resets.
 
-## Requisitos
+> The interface is in Portuguese (pt-BR).
 
-- macOS 14 ou mais novo
-- Command Line Tools (`xcode-select --install`), sem precisar do Xcode
-- Claude Code logado em cada conta que você quer acompanhar
+## Install
 
-## Uso
+1. Download `TokenMonitor.dmg` from the
+   [latest release](../../releases/latest).
+2. Open it and drag **TokenMonitor** into **Applications**.
+3. Open the app. It is not notarized by Apple (that needs a paid developer
+   account), so the first time macOS blocks it:
+   - **macOS 15 or newer:** click **Done** on the warning, then go to
+     **System Settings → Privacy & Security**, scroll down to the message
+     about TokenMonitor and click **Open Anyway**.
+   - **macOS 14:** right-click the app → **Open** → **Open**.
+
+   Or, from the terminal:
+   `xattr -dr com.apple.quarantine /Applications/TokenMonitor.app`
+
+Requires macOS 14 or newer (Apple Silicon or Intel) and Claude Code logged in
+on each account you want to track.
+
+## Adding accounts
+
+Accounts are added by hand: click the ring → **Contas** (or the prompt shown
+when there are none) → give it a name and pick that account's Claude Code
+config folder:
+
+| Account | Folder |
+|---------|--------|
+| default | `~/.claude` |
+| others  | whatever you use as `CLAUDE_CONFIG_DIR`, e.g. `~/.claude-work` |
+
+You can rename, reorder and remove accounts. Everything is saved in the app's
+preferences. There is also a "launch at login" toggle.
+
+## How it works
+
+Claude Code stores its login in the macOS Keychain under a name derived from
+the config folder (`Claude Code-credentials` for `~/.claude`, and
+`Claude Code-credentials-<first 8 hex chars of sha256(absolute path)>` for any
+other folder). Token Monitor reads that item with
+`/usr/bin/security find-generic-password`, takes the access token and calls
+`GET https://api.anthropic.com/api/oauth/usage`.
+
+- **Read-only.** It never refreshes the token: refreshing rotates the refresh
+  token and could log Claude Code out.
+- The token only lives in memory during the request. It is never saved,
+  logged or sent anywhere other than `api.anthropic.com`.
+- It refreshes every 5 minutes, when you open the popover if the data is
+  older than 1 minute, and on the refresh button. On HTTP 429 it waits for
+  `Retry-After` (or 5 minutes) for that account.
+
+**"Token expirado" (token expired):** the account's access token has expired
+(or the API returned 401). Open Claude Code on that account and send any
+message; it refreshes the token itself and the app picks it up on the next
+cycle.
+
+**"Credencial não encontrada" (credential not found):** there is no Keychain
+item for that folder. Check the path, or run `/login` in Claude Code using
+that folder.
+
+## Build from source
+
+Only the Command Line Tools are needed (`xcode-select --install`), no Xcode.
 
 ```sh
-make test   # roda os testes
-make run    # compila, monta TokenMonitor.app, instala em ~/Applications e abre
+make test   # run the tests
+make run    # build, assemble TokenMonitor.app, install to ~/Applications and open it
+make dmg    # build/TokenMonitor.dmg (universal: Apple Silicon + Intel)
 ```
 
-Outros alvos: `make app` (só monta `build/TokenMonitor.app`), `make install`,
-`make clean`.
+Two quirks of building without Xcode: in the macOS 27 SDK SwiftUI's `@State`
+is a macro whose plugin only ships with Xcode, so the app keeps UI state in
+its `@Observable` store instead; and `make test` passes the swift-testing
+macro plugin path explicitly.
 
-## Contas
+## Disclaimer
 
-As contas são cadastradas à mão, no próprio app: clique no anel →
-**Contas** (ou o convite que aparece quando não há nenhuma) → dê um nome e
-aponte para a pasta de config do Claude Code daquela conta:
+This is an unofficial project, not affiliated with or endorsed by Anthropic.
+It relies on an undocumented endpoint that may change or stop working at any
+time.
 
-| Conta    | Pasta                  |
-|----------|------------------------|
-| padrão   | `~/.claude`            |
-| outras   | o `CLAUDE_CONFIG_DIR` que você usa, ex.: `~/.claude-trabalho` |
+## License
 
-Dá para renomear, reordenar e remover. Tudo fica salvo nas preferências do app.
-
-## Como o token é lido
-
-O Claude Code guarda o login no Keychain, com um nome derivado da pasta de
-config (`Claude Code-credentials` para `~/.claude`, e
-`Claude Code-credentials-<8 primeiros hex do sha256 do caminho>` para as
-outras). O app lê esse item com `/usr/bin/security find-generic-password`,
-pega o access token e chama `GET https://api.anthropic.com/api/oauth/usage`.
-
-- É **só leitura**: o app nunca renova o token (renovar trocaria o refresh
-  token e poderia deslogar o Claude Code).
-- O token só fica em memória durante a requisição; nunca é salvo nem logado.
-- Atualiza a cada 5 min, ao abrir o popover se o dado tiver mais de 1 min, e
-  no botão de atualizar. Se a API responder 429, espera o `Retry-After` (ou
-  5 min) para aquela conta.
-
-### "Token expirado"
-
-Quer dizer que o access token daquela conta venceu (ou a API respondeu 401).
-Abra o Claude Code nessa conta e mande qualquer mensagem: ele renova o token
-sozinho, e o app volta a mostrar o uso no próximo ciclo.
-
-### "Credencial não encontrada"
-
-Não existe item no Keychain para aquela pasta: confira o caminho ou faça
-`/login` no Claude Code usando essa pasta.
-
-## Nota sobre as Command Line Tools
-
-No SDK do macOS 27, `@State` do SwiftUI virou uma macro cujo plugin só vem
-com o Xcode, então o app não usa `@State` (o estado de UI fica no
-`UsageStore`). Pelo mesmo motivo, `make test` passa o caminho do plugin do
-swift-testing explicitamente.
+[MIT](LICENSE)
