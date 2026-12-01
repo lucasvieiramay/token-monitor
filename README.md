@@ -9,7 +9,10 @@ Code accounts as you want.
 - **Click it:** one card per account with the 5-hour window, the week and the
   per-model weekly limits, each with when it resets.
 
-> The interface is in Portuguese (pt-BR).
+<p align="center">
+  <img src="docs/images/menu-bar.png" alt="Token Monitor ring in the menu bar showing 84%" width="115"><br><br>
+  <img src="docs/images/popover.png" alt="Token Monitor popover with three accounts" width="376">
+</p>
 
 ## Install
 
@@ -31,7 +34,7 @@ on each account you want to track.
 
 ## Adding accounts
 
-Accounts are added by hand: click the ring → **Contas** (or the prompt shown
+Accounts are added by hand: click the ring → **Accounts** (or the prompt shown
 when there are none) → give it a name and pick that account's Claude Code
 config folder:
 
@@ -60,12 +63,12 @@ other folder). Token Monitor reads that item with
   older than 1 minute, and on the refresh button. On HTTP 429 it waits for
   `Retry-After` (or 5 minutes) for that account.
 
-**"Token expirado" (token expired):** the account's access token has expired
+**"Token expired":** the account's access token has expired
 (or the API returned 401). Open Claude Code on that account and send any
 message; it refreshes the token itself and the app picks it up on the next
 cycle.
 
-**"Credencial não encontrada" (credential not found):** there is no Keychain
+**"Credential not found":** there is no Keychain
 item for that folder. Check the path, or run `/login` in Claude Code using
 that folder.
 
@@ -78,6 +81,10 @@ make test   # run the tests
 make run    # build, assemble TokenMonitor.app, install to ~/Applications and open it
 make dmg    # build/TokenMonitor.dmg (universal: Apple Silicon + Intel)
 ```
+
+Run the app with `--demo` to see it with fake accounts and numbers (that is
+how the screenshots above are made):
+`"$(swift build --show-bin-path)/TokenMonitor" --demo`
 
 Two quirks of building without Xcode: in the macOS 27 SDK SwiftUI's `@State`
 is a macro whose plugin only ships with Xcode, so the app keeps UI state in
