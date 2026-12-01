@@ -9,10 +9,10 @@ public enum AccountFailure: Error, Equatable, Sendable {
 
     public var message: String {
         switch self {
-        case .credentialNotFound: return "Credencial não encontrada. Faça login no Claude Code com essa pasta."
-        case .tokenExpired: return "Token expirado. Abra o Claude Code nessa conta para renovar."
-        case .rateLimited(let until): return "Limite de requisições. Tentando de novo \(AgeFormatter.untilDescription(until))."
-        case .offline: return "Sem conexão."
+        case .credentialNotFound: return "Credential not found. Log in to Claude Code using this folder."
+        case .tokenExpired: return "Token expired. Open Claude Code on this account to refresh it."
+        case .rateLimited(let until): return "Rate limited. Retrying \(AgeFormatter.untilDescription(until))."
+        case .offline: return "No connection."
         case .other(let text): return text
         }
     }
@@ -47,7 +47,7 @@ public struct UsageFetcher: Sendable {
         let credential: OAuthCredential
         do { credential = try await reader.readCredential(service: account.keychainService) }
         catch CredentialError.notFound { return .failure(.credentialNotFound) }
-        catch { return .failure(.other("Não consegui ler a credencial no Keychain.")) }
+        catch { return .failure(.other("Could not read the credential from the Keychain.")) }
 
         if credential.isExpired(now: now) { return .failure(.tokenExpired) }
 
@@ -57,8 +57,8 @@ public struct UsageFetcher: Sendable {
             case .unauthorized: return .failure(.tokenExpired)
             case .rateLimited(let retry): return .failure(.rateLimited(until: now.addingTimeInterval(retry ?? Self.defaultBackoff)))
             case .network: return .failure(.offline)
-            case .http(let code): return .failure(.other("Erro da API (HTTP \(code))."))
-            case .invalidResponse: return .failure(.other("Resposta inesperada da API."))
+            case .http(let code): return .failure(.other("API error (HTTP \(code))."))
+            case .invalidResponse: return .failure(.other("Unexpected API response."))
             }
         } catch { return .failure(.other(error.localizedDescription)) }
     }

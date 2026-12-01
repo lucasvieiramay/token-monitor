@@ -3,9 +3,19 @@ import UsageCore
 
 @main
 struct TokenMonitorApp: App {
-    // Sem @State: no SDK do macOS 27 ele é uma macro (SwiftUIMacros), que só vem com o Xcode.
-    // O App é criado uma única vez, e o UsageStore é @Observable, então `let` basta.
-    private let store = UsageStore()
+    // No @State: in the macOS 27 SDK it is a macro (SwiftUIMacros) that only ships with Xcode.
+    // The App is created once and UsageStore is @Observable, so a `let` is enough.
+    private let store: UsageStore
+
+    init() {
+        if Demo.isEnabled {
+            let store = Demo.makeStore()
+            self.store = store
+            DispatchQueue.main.async { Demo.showWindows(store: store) }
+        } else {
+            store = UsageStore()
+        }
+    }
 
     var body: some Scene {
         MenuBarExtra {

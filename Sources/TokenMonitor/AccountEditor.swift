@@ -8,14 +8,14 @@ struct AccountEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if store.accounts.isEmpty {
-                Text("Adicione sua primeira conta: dê um nome e aponte para a pasta de config do Claude Code (ex.: ~/.claude ou ~/.claude-trabalho).")
+                Text("Add your first account: give it a name and point it to a Claude Code config folder (e.g. ~/.claude or ~/.claude-work).")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             ForEach(Array(store.accounts.enumerated()), id: \.element.id) { index, account in
                 HStack(spacing: 6) {
                     VStack(alignment: .leading, spacing: 2) {
-                        TextField("Nome", text: Binding(
+                        TextField("Name", text: Binding(
                             get: { account.name },
                             set: { store.rename(account.id, to: $0) }))
                             .textFieldStyle(.roundedBorder)
@@ -30,17 +30,17 @@ struct AccountEditor: View {
                 .buttonStyle(.borderless)
             }
             Divider()
-            Text("Nova conta").font(.caption.weight(.semibold))
-            TextField("Nome (ex.: Trabalho)", text: $store.draftName)
+            Text("New account").font(.caption.weight(.semibold))
+            TextField("Name (e.g. Work)", text: $store.draftName)
                 .textFieldStyle(.roundedBorder)
             HStack {
-                TextField("Pasta (ex.: ~/.claude-trabalho)", text: $store.draftDir)
+                TextField("Folder (e.g. ~/.claude-work)", text: $store.draftDir)
                     .textFieldStyle(.roundedBorder)
-                Button("Escolher…") { chooseFolder() }
+                Button("Choose…") { chooseFolder() }
             }
             HStack {
                 Spacer()
-                Button("Adicionar") { store.addDraftAccount() }
+                Button("Add") { store.addDraftAccount() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!store.canAddDraft)
             }
@@ -54,7 +54,7 @@ struct AccountEditor: View {
         panel.allowsMultipleSelection = false
         panel.showsHiddenFiles = true
         panel.directoryURL = URL(fileURLWithPath: NSHomeDirectory())
-        panel.prompt = "Usar esta pasta"
+        panel.prompt = "Use This Folder"
         NSApp.activate(ignoringOtherApps: true)
         if panel.runModal() == .OK, let url = panel.url {
             store.draftDir = url.path

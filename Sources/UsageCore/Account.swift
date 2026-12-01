@@ -21,8 +21,8 @@ public struct Account: Codable, Identifiable, Hashable, Sendable {
         return p
     }
 
-    /// Mesmo nome que o Claude Code usa no Keychain: a pasta padrão (~/.claude) não tem
-    /// sufixo; qualquer outra (CLAUDE_CONFIG_DIR) ganha os 8 primeiros hex do sha256 do caminho.
+    /// Same Keychain service name Claude Code uses: the default folder (~/.claude) has no
+    /// suffix; any other (CLAUDE_CONFIG_DIR) gets the first 8 hex chars of sha256(path).
     public static func keychainService(forConfigDir dir: String, home: String = NSHomeDirectory()) -> String {
         let path = normalize(dir, home: home)
         if path == normalize(home, home: home) + "/.claude" { return "Claude Code-credentials" }

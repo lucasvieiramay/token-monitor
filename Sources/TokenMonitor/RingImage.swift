@@ -3,7 +3,7 @@ import SwiftUI
 import UsageCore
 
 enum RingImage {
-    /// Anel 16x16 para a barra. Abaixo de 80% é template (segue o tema da barra).
+    /// 16x16 ring for the menu bar. Below 80% it is a template image (follows the menu bar theme).
     static func make(percent: Double?) -> NSImage {
         let level = percent.map(UsageLevel.init(percent:)) ?? .normal
         let lineWidth: CGFloat = 2.4

@@ -32,8 +32,8 @@ public protocol CredentialReading: Sendable {
     func readCredential(service: String) async throws -> OAuthCredential
 }
 
-/// Lê via /usr/bin/security, que já está na ACL dos itens criados pelo Claude Code
-/// (evita o prompt de senha do Keychain a cada build ad-hoc do app).
+/// Reads through /usr/bin/security, which is already in the ACL of the items Claude Code
+/// creates (avoids a Keychain password prompt on every ad-hoc build of the app).
 public struct KeychainCLICredentialReader: CredentialReading {
     public init() {}
 

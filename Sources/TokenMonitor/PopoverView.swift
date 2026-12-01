@@ -18,7 +18,7 @@ struct PopoverView: View {
                         }
                     }
                 }
-                .frame(maxHeight: 480)
+                .frame(maxHeight: 620)
                 .fixedSize(horizontal: false, vertical: true)
             }
             Divider()
@@ -34,13 +34,13 @@ struct PopoverView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Uso do Claude").font(.headline)
-            Picker("Na barra", selection: $store.metric) {
+            Text("Claude Usage").font(.headline)
+            Picker("Menu bar", selection: $store.metric) {
                 ForEach(Metric.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             if store.accounts.count > 1 {
-                Picker("Conta na barra", selection: Binding(
+                Picker("Account", selection: Binding(
                     get: { store.displayedAccount?.id },
                     set: { store.displayedAccountID = $0 })) {
                     ForEach(store.accounts) { Text($0.name).tag(Optional($0.id)) }
@@ -53,7 +53,7 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 TimelineView(.periodic(from: .now, by: 30)) { context in
-                    Text(store.lastRefresh.map { "Atualizado " + AgeFormatter.describe(since: $0, now: context.date) } ?? "Ainda não atualizado")
+                    Text(store.lastRefresh.map { "Updated " + AgeFormatter.describe(since: $0, now: context.date) } ?? "Not updated yet")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -64,19 +64,19 @@ struct PopoverView: View {
                     else { Image(systemName: "arrow.clockwise") }
                 }
                 .buttonStyle(.borderless)
-                .help("Atualizar agora")
+                .help("Refresh now")
                 .disabled(store.isRefreshing)
-                Button(store.isEditingAccounts ? "Concluir" : "Contas") { store.isEditingAccounts.toggle() }
+                Button(store.isEditingAccounts ? "Done" : "Accounts") { store.isEditingAccounts.toggle() }
                     .buttonStyle(.borderless)
                     .disabled(store.accounts.isEmpty)
             }
             HStack {
-                Toggle("Abrir ao iniciar o Mac", isOn: $store.launchAtLogin)
+                Toggle("Launch at login", isOn: $store.launchAtLogin)
                     .toggleStyle(.checkbox)
                     .font(.caption)
                     .onChange(of: store.launchAtLogin) { _, value in LaunchAtLogin.set(value) }
                 Spacer()
-                Button("Sair") { NSApplication.shared.terminate(nil) }
+                Button("Quit") { NSApplication.shared.terminate(nil) }
                     .buttonStyle(.borderless)
                     .font(.caption)
             }
@@ -94,7 +94,7 @@ struct AccountCard: View {
             HStack {
                 Text(account.name).font(.subheadline.weight(.semibold))
                 if isDisplayed {
-                    Image(systemName: "menubar.rectangle").foregroundStyle(.secondary).help("Exibida na barra")
+                    Image(systemName: "menubar.rectangle").foregroundStyle(.secondary).help("Shown in the menu bar")
                 }
                 Spacer()
             }
@@ -107,10 +107,10 @@ struct AccountCard: View {
             if let snapshot = status?.snapshot {
                 TimelineView(.periodic(from: .now, by: 60)) { context in
                     VStack(alignment: .leading, spacing: 8) {
-                        UsageRow(title: "Janela de 5h", window: snapshot.fiveHour, now: context.date)
-                        UsageRow(title: "Semana", window: snapshot.sevenDay, now: context.date)
+                        UsageRow(title: "5-hour window", window: snapshot.fiveHour, now: context.date)
+                        UsageRow(title: "Week", window: snapshot.sevenDay, now: context.date)
                         ForEach(snapshot.perModel) { limit in
-                            UsageRow(title: "Semana · \(limit.name)", window: limit.window, now: context.date)
+                            UsageRow(title: "Week · \(limit.name)", window: limit.window, now: context.date)
                         }
                     }
                 }
@@ -137,11 +137,27 @@ struct UsageRow: View {
                 Text(window.map { "\(Int($0.utilization.rounded()))%" } ?? "–")
                     .font(.caption.monospacedDigit().weight(.semibold))
             }
-            ProgressView(value: min(window?.utilization ?? 0, 100), total: 100)
-                .tint(UsageLevel(percent: window?.utilization ?? 0).color)
+            UsageBar(percent: window?.utilization ?? 0)
             if let text = ResetFormatter.describe(window?.resetsAt, now: now) {
                 Text(text).font(.caption2).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+/// Hand-drawn bar: the macOS ProgressView loses its tint when the window is not active.
+struct UsageBar: View {
+    let percent: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.quaternary)
+                Capsule()
+                    .fill(UsageLevel(percent: percent).color)
+                    .frame(width: geo.size.width * min(max(percent, 0), 100) / 100)
+            }
+        }
+        .frame(height: 5)
     }
 }

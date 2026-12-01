@@ -5,7 +5,7 @@ import UsageCore
 enum Metric: String, CaseIterable, Identifiable {
     case fiveHour, sevenDay
     var id: String { rawValue }
-    var label: String { self == .fiveHour ? "5h" : "Semana" }
+    var label: String { self == .fiveHour ? "5h" : "Week" }
 }
 
 @MainActor
@@ -22,7 +22,7 @@ final class UsageStore {
     private(set) var isRefreshing = false
     var draftName = ""
     var draftDir = ""
-    // Estado de UI do popover (fica aqui porque @State exige o Xcode no SDK do macOS 27).
+    // Popover UI state (lives here because @State needs Xcode with the macOS 27 SDK).
     var isEditingAccounts = false
     var launchAtLogin = LaunchAtLogin.isEnabled
 
@@ -85,7 +85,7 @@ final class UsageStore {
         }
     }
 
-    // MARK: - Contas
+    // MARK: - Accounts
 
     var canAddDraft: Bool {
         !draftName.trimmingCharacters(in: .whitespaces).isEmpty && !draftDir.trimmingCharacters(in: .whitespaces).isEmpty
@@ -118,7 +118,7 @@ final class UsageStore {
         accounts.swapAt(i, j)
     }
 
-    // MARK: - Persistência
+    // MARK: - Persistence
 
     private enum Keys {
         static let accounts = "accounts"
