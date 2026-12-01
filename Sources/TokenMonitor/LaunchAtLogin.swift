@@ -9,7 +9,7 @@ enum LaunchAtLogin {
             if enabled { try SMAppService.mainApp.register() }
             else { try SMAppService.mainApp.unregister() }
         } catch {
-            NSLog("UsageWidget: launch at login failed: \(error.localizedDescription)")
+            NSLog("TokenMonitor: launch at login failed: \(error.localizedDescription)")
         }
     }
 }

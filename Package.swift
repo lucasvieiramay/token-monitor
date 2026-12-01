@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "UsageWidget",
+    name: "TokenMonitor",
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "UsageCore"),
-        .executableTarget(name: "UsageWidget", dependencies: ["UsageCore"]),
+        .executableTarget(name: "TokenMonitor", dependencies: ["UsageCore"]),
         .testTarget(name: "UsageCoreTests", dependencies: ["UsageCore"]),
     ]
 )

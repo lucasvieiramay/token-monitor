@@ -2,7 +2,7 @@ import SwiftUI
 import UsageCore
 
 @main
-struct UsageWidgetApp: App {
+struct TokenMonitorApp: App {
     // Sem @State: no SDK do macOS 27 ele é uma macro (SwiftUIMacros), que só vem com o Xcode.
     // O App é criado uma única vez, e o UsageStore é @Observable, então `let` basta.
     private let store = UsageStore()

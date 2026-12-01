@@ -1,4 +1,4 @@
-# usage-widget
+# Token Monitor
 
 App de barra superior do macOS que mostra quanto você já usou dos limites do
 Claude (janela de 5h e semana), para quantas contas do Claude Code você quiser.
@@ -19,10 +19,10 @@ Claude (janela de 5h e semana), para quantas contas do Claude Code você quiser.
 
 ```sh
 make test   # roda os testes
-make run    # compila, monta UsageWidget.app, instala em ~/Applications e abre
+make run    # compila, monta TokenMonitor.app, instala em ~/Applications e abre
 ```
 
-Outros alvos: `make app` (só monta `build/UsageWidget.app`), `make install`,
+Outros alvos: `make app` (só monta `build/TokenMonitor.app`), `make install`,
 `make clean`.
 
 ## Contas
