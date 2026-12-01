@@ -41,4 +41,8 @@ public enum AgeFormatter {
         if minutes < 60 { return "há \(minutes) min" }
         return "há \(minutes / 60)h"
     }
+
+    public static func untilDescription(_ date: Date, now: Date = Date()) -> String {
+        "em " + ResetFormatter.relative(until: date, now: now)
+    }
 }
