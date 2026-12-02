@@ -29,10 +29,22 @@ enum RingImage {
                 color.setStroke()
                 arc.stroke()
             }
+            drawSparkle(in: rect, color: color)
             return true
         }
         image.isTemplate = level == .normal
         return image
+    }
+
+    /// SF Symbol "sparkle" centered inside the ring, in the ring's color.
+    private static func drawSparkle(in rect: NSRect, color: NSColor) {
+        let config = NSImage.SymbolConfiguration(pointSize: 7, weight: .bold)
+            .applying(NSImage.SymbolConfiguration(paletteColors: [color]))
+        guard let symbol = NSImage(systemSymbolName: "sparkle", accessibilityDescription: nil)?
+            .withSymbolConfiguration(config) else { return }
+        let size = symbol.size
+        let origin = NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2)
+        symbol.draw(in: NSRect(origin: origin, size: size))
     }
 }
 
