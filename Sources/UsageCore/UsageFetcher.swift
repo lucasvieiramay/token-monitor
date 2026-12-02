@@ -2,6 +2,7 @@ import Foundation
 
 public enum AccountFailure: Error, Equatable, Sendable {
     case credentialNotFound
+    case loggedOut
     case tokenExpired
     case rateLimited(until: Date)
     case offline
@@ -10,6 +11,7 @@ public enum AccountFailure: Error, Equatable, Sendable {
     public var message: String {
         switch self {
         case .credentialNotFound: return "Credential not found. Log in to Claude Code using this folder."
+        case .loggedOut: return "Logged out. Run /login in Claude Code using this folder."
         case .tokenExpired: return "Token expired. Open Claude Code on this account to refresh it."
         case .rateLimited(let until): return "Rate limited. Retrying \(AgeFormatter.untilDescription(until))."
         case .offline: return "No connection."
@@ -47,6 +49,7 @@ public struct UsageFetcher: Sendable {
         let credential: OAuthCredential
         do { credential = try await reader.readCredential(service: account.keychainService) }
         catch CredentialError.notFound { return .failure(.credentialNotFound) }
+        catch CredentialError.loggedOut { return .failure(.loggedOut) }
         catch { return .failure(.other("Could not read the credential from the Keychain.")) }
 
         if credential.isExpired(now: now) { return .failure(.tokenExpired) }

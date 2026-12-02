@@ -12,6 +12,7 @@ public struct OAuthCredential: Equatable, Sendable {
 
 public enum CredentialError: Error, Equatable {
     case notFound
+    case loggedOut
     case malformed
     case readFailed(Int32)
 }
@@ -20,9 +21,11 @@ public enum CredentialParser {
     public static func parse(_ data: Data) throws -> OAuthCredential {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let oauth = root["claudeAiOauth"] as? [String: Any],
-              let token = oauth["accessToken"] as? String, !token.isEmpty else {
+              let token = oauth["accessToken"] as? String else {
             throw CredentialError.malformed
         }
+        // Claude Code keeps the item with empty tokens after a logout.
+        if token.isEmpty { throw CredentialError.loggedOut }
         let expiresAt = (oauth["expiresAt"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue / 1000) }
         return OAuthCredential(accessToken: token, expiresAt: expiresAt)
     }

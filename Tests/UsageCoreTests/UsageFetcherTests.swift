@@ -24,6 +24,7 @@ struct StubClient: UsageFetching {
 
     @Test func success() async { #expect(await run(.success(valid), .success(snapshot)) == .success(snapshot)) }
     @Test func notFound() async { #expect(await run(.failure(.notFound), .success(snapshot)) == .failure(.credentialNotFound)) }
+    @Test func loggedOut() async { #expect(await run(.failure(.loggedOut), .success(snapshot)) == .failure(.loggedOut)) }
     @Test func expiredLocally() async {
         let old = OAuthCredential(accessToken: "t", expiresAt: Date(timeIntervalSince1970: 5_000))
         #expect(await run(.success(old), .success(snapshot)) == .failure(.tokenExpired))
