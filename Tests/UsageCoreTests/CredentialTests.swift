@@ -20,4 +20,8 @@ import Foundation
         #expect(throws: CredentialError.malformed) { try CredentialParser.parse(Data(#"{"other":1}"#.utf8)) }
         #expect(throws: CredentialError.malformed) { try CredentialParser.parse(Data("x".utf8)) }
     }
+    @Test func emptyTokenIsLoggedOut() {
+        let json = #"{"claudeAiOauth":{"accessToken":"","refreshToken":"","expiresAt":0,"scopes":[]}}"#
+        #expect(throws: CredentialError.loggedOut) { try CredentialParser.parse(Data(json.utf8)) }
+    }
 }

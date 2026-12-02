@@ -68,6 +68,11 @@ other folder). Token Monitor reads that item with
 message; it refreshes the token itself and the app picks it up on the next
 cycle.
 
+**"Logged out":** the Keychain item exists but its tokens are empty, which
+is what Claude Code leaves behind after a logout. Run `/login` in Claude Code
+using that folder. (The Claude desktop app keeps its own login, so being
+signed in there does not count.)
+
 **"Credential not found":** there is no Keychain
 item for that folder. Check the path, or run `/login` in Claude Code using
 that folder.
